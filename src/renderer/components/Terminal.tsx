@@ -4,7 +4,7 @@ import { FitAddon } from '@xterm/addon-fit'
 import CursorOverlay from './CursorOverlay'
 
 const draculaTheme = {
-  background: 'transparent',
+  background: '#282A36',
   foreground: '#F8F8F2',
   cursor: '#00000000',
   cursorAccent: '#00000000',
@@ -54,8 +54,7 @@ const Terminal: React.FC = () => {
       cursorStyle: 'block',
       cursorBlink: false,
       allowProposedApi: true,
-      customGlyphs: true,
-      allowTransparency: true
+      customGlyphs: true
     })
     
     const fitAddon = new FitAddon()

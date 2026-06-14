@@ -6,7 +6,7 @@ html, body, #root, .app-container {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background-color: rgba(40, 42, 54, 0.8);
+  background-color: #282A36;
   color: #F8F8F2;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
@@ -19,7 +19,7 @@ html, body, #root, .app-container {
 .titlebar {
   -webkit-app-region: drag;
   height: 38px;
-  background: rgba(33, 34, 44, 0.8);
+  background: #21222C;
   display: flex;
   align-items: center;
   padding: 0 16px;

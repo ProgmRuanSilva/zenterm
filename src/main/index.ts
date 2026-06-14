@@ -11,7 +11,6 @@ function createWindow() {
     width: 900,
     height: 600,
     frame: false,
-    transparent: true,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       sandbox: false,
