@@ -48,6 +48,10 @@ app.whenReady().then(() => {
     }
   })
 
+  ptyProcess.onExit(() => {
+    app.quit()
+  })
+
   ipcMain.on('pty:input', (_, data) => {
     ptyProcess.write(data)
   })
