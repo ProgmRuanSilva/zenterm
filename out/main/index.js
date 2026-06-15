@@ -21,7 +21,6 @@ function _interopNamespaceDefault(e) {
 }
 const pty__namespace = /* @__PURE__ */ _interopNamespaceDefault(pty);
 let mainWindow = null;
-console.log("Something");
 function createWindow() {
   mainWindow = new electron.BrowserWindow({
     width: 900,

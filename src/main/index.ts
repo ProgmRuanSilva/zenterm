@@ -5,7 +5,6 @@ import os from 'os'
 
 let mainWindow: BrowserWindow | null = null
 
-console.log("Something")
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 900,

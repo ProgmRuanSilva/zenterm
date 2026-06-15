@@ -1,5 +1,5 @@
 {
-  "name": "term",
+  "name": "zenterm",
   "version": "1.0.0",
   "description": "",
   "main": "out/main/index.js",
@@ -7,7 +7,8 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "electron-vite dev",
     "build": "electron-vite build",
-    "start": "electron ."
+    "start": "electron .",
+    "postinstall": "electron -v"
   },
   "keywords": [],
   "author": "",

@@ -5,7 +5,7 @@ const App: React.FC = () => {
   return (
     <div className="app-container">
       <div className="titlebar">
-        <span>Terminal</span>
+        <span>ZenTerm</span>
       </div>
       <div className="terminal-container">
         <Terminal />

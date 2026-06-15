@@ -48,7 +48,8 @@ const Terminal: React.FC = () => {
     if (!terminalRef.current) return
 
     const term = new XTerm({
-      fontFamily: '"JetBrainsMono Nerd Font", "JetBrainsMono NF", "FiraCode Nerd Font", "Symbols Nerd Font", "JetBrains Mono", "Fira Code", monospace',
+      fontFamily: '"Comic Mono"',
+      rendererType: 'webgl',
       fontSize: 14,
       theme: draculaTheme,
       cursorStyle: 'block',
@@ -67,33 +68,10 @@ const Terminal: React.FC = () => {
     fitAddonRef.current = fitAddon
 
     // IPC -> Terminal
-    let outputBuffer = ''
-    let isWriting = false
-
-    const processBuffer = () => {
-      if (outputBuffer.length === 0) {
-        isWriting = false
-        return
-      }
-      isWriting = true
-
-      // Dynamically calculate chunk size: at least 10 chars, but more if buffer is large
-      const chunkSize = Math.max(10, Math.floor(outputBuffer.length / 15))
-      
-      const chunk = outputBuffer.slice(0, chunkSize)
-      outputBuffer = outputBuffer.slice(chunkSize)
-
-      term.write(chunk, () => {
-        updateCursor()
-        requestAnimationFrame(processBuffer)
-      })
-    }
-
     window.electronAPI.onData((data) => {
-      outputBuffer += data
-      if (!isWriting) {
-        processBuffer()
-      }
+      term.write(data, () => {
+        updateCursor()
+      })
     })
 
     // Terminal -> IPC
