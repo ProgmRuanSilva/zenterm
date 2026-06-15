@@ -2,7 +2,9 @@ import { contextBridge, ipcRenderer } from 'electron'
 
 contextBridge.exposeInMainWorld('electronAPI', {
   onData: (callback: (data: string) => void) => {
-    ipcRenderer.on('pty:data', (_, data) => callback(data))
+    const handler = (_: any, data: string) => callback(data)
+    ipcRenderer.on('pty:data', handler)
+    return () => ipcRenderer.removeListener('pty:data', handler)
   },
   sendInput: (data: string) => {
     ipcRenderer.send('pty:input', data)

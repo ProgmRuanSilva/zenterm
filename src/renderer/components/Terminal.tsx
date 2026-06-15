@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Terminal as XTerm } from '@xterm/xterm'
-import { FitAddon } from '@xterm/addon-fit'
+import { init, Terminal as GhosttyTerminal, FitAddon } from 'ghostty-web'
 import CursorOverlay from './CursorOverlay'
 
 const draculaTheme = {
@@ -30,7 +29,7 @@ const draculaTheme = {
 declare global {
   interface Window {
     electronAPI: {
-      onData: (callback: (data: string) => void) => void
+      onData: (callback: (data: string) => void) => () => void
       sendInput: (data: string) => void
       resize: (cols: number, rows: number) => void
     }
@@ -39,7 +38,7 @@ declare global {
 
 const Terminal: React.FC = () => {
   const terminalRef = useRef<HTMLDivElement>(null)
-  const xtermRef = useRef<XTerm | null>(null)
+  const termRef = useRef<GhosttyTerminal | null>(null)
   const fitAddonRef = useRef<FitAddon | null>(null)
   
   const [cursorPos, setCursorPos] = useState({ x: 0, y: 0, width: 0, height: 0, show: false })
@@ -47,60 +46,31 @@ const Terminal: React.FC = () => {
   useEffect(() => {
     if (!terminalRef.current) return
 
-    const term = new XTerm({
-      fontFamily: '"Comic Mono"',
-      rendererType: 'webgl',
-      fontSize: 14,
-      theme: draculaTheme,
-      cursorStyle: 'block',
-      cursorBlink: false,
-      allowProposedApi: true,
-      customGlyphs: true
-    })
-    
-    const fitAddon = new FitAddon()
-    term.loadAddon(fitAddon)
-    
-    term.open(terminalRef.current)
-    fitAddon.fit()
+    let isMounted = true;
+    let term: GhosttyTerminal;
+    let fitAddon: FitAddon;
+    let unsubscribe: (() => void) | undefined;
 
-    xtermRef.current = term
-    fitAddonRef.current = fitAddon
-
-    // IPC -> Terminal
-    window.electronAPI.onData((data) => {
-      term.write(data, () => {
-        updateCursor()
-      })
-    })
-
-    // Terminal -> IPC
-    term.onData((data) => {
-      window.electronAPI.sendInput(data)
-    })
-
-    // Handle Resize
     const handleResize = () => {
-      fitAddon.fit()
-      window.electronAPI.resize(term.cols, term.rows)
+      if (fitAddon) {
+        fitAddon.fit()
+      }
+      if (term && term.cols && term.rows) {
+        window.electronAPI.resize(term.cols, term.rows)
+      }
       updateCursor()
     }
-    
-    window.addEventListener('resize', handleResize)
-    window.electronAPI.resize(term.cols, term.rows)
 
     const updateCursor = () => {
+      if (!term || !term.buffer || !term.buffer.active) return
+      
       const buffer = term.buffer.active
-      // Hack to get dimensions from internal render service if needed,
-      // but we can also calculate cell size by inspecting the DOM or using dimensions API
-      const renderService = (term as any)._core._renderService
-      if (!renderService) return
+      const renderer = (term as any).renderer
       
-      const dimensions = renderService.dimensions
-      if (!dimensions || !dimensions.css) return
+      if (!renderer || typeof renderer.charWidth !== 'number') return
       
-      const cellWidth = dimensions.css.cell.width
-      const cellHeight = dimensions.css.cell.height
+      const cellWidth = renderer.charWidth
+      const cellHeight = renderer.charHeight
       
       // Calculate cursor absolute position
       const x = buffer.cursorX * cellWidth
@@ -115,15 +85,70 @@ const Terminal: React.FC = () => {
       })
     }
 
-    term.onCursorMove(updateCursor)
-    term.onScroll(updateCursor)
-    
-    // Initial cursor update
-    setTimeout(updateCursor, 50)
+    const initTerminal = async () => {
+      await init()
+
+      if (!isMounted || !terminalRef.current) return;
+
+      term = new GhosttyTerminal({
+        fontFamily: '"Comic Mono", "Symbols Nerd Font", "FiraCode Nerd Font", "MesloLGS NF", monospace',
+        fontSize: 14,
+        theme: draculaTheme,
+        cursorStyle: 'block',
+        cursorBlink: false
+      })
+      
+      fitAddon = new FitAddon()
+      term.loadAddon(fitAddon)
+      
+      term.open(terminalRef.current)
+      fitAddon.fit()
+
+      termRef.current = term
+      fitAddonRef.current = fitAddon
+
+      // Monkey-patch renderer to hide the native cursor so the animated overlay is the only one visible
+      const renderer = (term as any).renderer
+      if (renderer) {
+        renderer.renderCursor = () => {}
+      }
+
+      // IPC -> Terminal
+      unsubscribe = window.electronAPI.onData((data) => {
+        term.write(data, () => {
+          updateCursor()
+        })
+      })
+
+      // Terminal -> IPC
+      term.onData((data) => {
+        window.electronAPI.sendInput(data)
+      })
+
+      window.addEventListener('resize', handleResize)
+      if (term.cols && term.rows) {
+        window.electronAPI.resize(term.cols, term.rows)
+      }
+
+      term.onCursorMove(updateCursor)
+      term.onScroll(updateCursor)
+      term.onRender(updateCursor)
+      
+      // Initial cursor update
+      setTimeout(updateCursor, 50)
+    }
+
+    initTerminal()
 
     return () => {
+      isMounted = false;
       window.removeEventListener('resize', handleResize)
-      term.dispose()
+      if (unsubscribe) {
+        unsubscribe()
+      }
+      if (term) {
+        term.dispose()
+      }
     }
   }, [])
 

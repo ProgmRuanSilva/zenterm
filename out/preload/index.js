@@ -2,7 +2,9 @@
 const electron = require("electron");
 electron.contextBridge.exposeInMainWorld("electronAPI", {
   onData: (callback) => {
-    electron.ipcRenderer.on("pty:data", (_, data) => callback(data));
+    const handler = (_, data) => callback(data);
+    electron.ipcRenderer.on("pty:data", handler);
+    return () => electron.ipcRenderer.removeListener("pty:data", handler);
   },
   sendInput: (data) => {
     electron.ipcRenderer.send("pty:input", data);
