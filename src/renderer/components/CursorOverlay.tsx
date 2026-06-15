@@ -6,9 +6,10 @@ interface CursorOverlayProps {
   y: number
   width: number
   height: number
+  char?: string
 }
 
-const CursorOverlay: React.FC<CursorOverlayProps> = ({ x, y, width, height }) => {
+const CursorOverlay: React.FC<CursorOverlayProps> = ({ x, y, width, height, char }) => {
   return (
     <motion.div
       style={{
@@ -17,10 +18,17 @@ const CursorOverlay: React.FC<CursorOverlayProps> = ({ x, y, width, height }) =>
         left: 0,
         backgroundColor: '#BD93F9',
         boxShadow: '0 0 8px 0px rgba(189, 147, 249, 0.6)',
-        opacity: 0.8,
+        opacity: 0.9,
         pointerEvents: 'none',
         zIndex: 10,
-        mixBlendMode: 'difference'
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        color: '#282A36', // dark background color of terminal, for high contrast
+        fontFamily: '"Comic Mono", monospace',
+        fontSize: '14px',
+        lineHeight: 1,
+        whiteSpace: 'pre'
       }}
       animate={{
         x,
@@ -32,7 +40,9 @@ const CursorOverlay: React.FC<CursorOverlayProps> = ({ x, y, width, height }) =>
         duration: 0.1,
         ease: 'easeInOut'
       }}
-    />
+    >
+      {char}
+    </motion.div>
   )
 }
 

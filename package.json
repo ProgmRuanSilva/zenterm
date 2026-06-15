@@ -1,5 +1,6 @@
 {
   "name": "zenterm",
+  "author": "Ruan Silva",
   "version": "1.0.0",
   "description": "",
   "main": "out/main/index.js",
@@ -11,7 +12,6 @@
     "postinstall": "electron -v"
   },
   "keywords": [],
-  "author": "",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
