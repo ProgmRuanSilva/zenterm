@@ -56,6 +56,9 @@ electron.app.whenReady().then(() => {
       mainWindow.webContents.send("pty:data", data);
     }
   });
+  ptyProcess.onExit(() => {
+    electron.app.quit();
+  });
   electron.ipcMain.on("pty:input", (_, data) => {
     ptyProcess.write(data);
   });
