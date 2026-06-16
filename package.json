@@ -1,7 +1,7 @@
 {
   "name": "zenterm",
   "author": "Ruan Silva <progmruansilva@gmail.com>",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A modern terminal emulator",
   "homepage": "https://github.com/ruansilva/zenterm",
   "main": "out/main/index.js",
