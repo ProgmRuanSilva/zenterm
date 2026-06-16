@@ -1,8 +1,9 @@
 {
   "name": "zenterm",
-  "author": "Ruan Silva",
+  "author": "Ruan Silva <progmruansilva@gmail.com>",
   "version": "1.0.0",
-  "description": "",
+  "description": "A modern terminal emulator",
+  "homepage": "https://github.com/ruansilva/zenterm",
   "main": "out/main/index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
@@ -27,6 +28,7 @@
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^4.7.0",
     "electron": "^42.4.0",
+    "electron-builder": "^26.15.3",
     "electron-vite": "^5.0.0",
     "typescript": "^6.0.3",
     "vite": "^5.4.21"

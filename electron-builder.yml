@@ -1,0 +1,13 @@
+appId: com.ruansilva.zenterm
+productName: ZenTerm
+directories:
+  buildResources: build
+  output: dist
+files:
+  - out/
+  - package.json
+linux:
+  target:
+    - AppImage
+    - pacman
+  category: Utility
