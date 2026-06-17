@@ -139,9 +139,9 @@ const Terminal: React.FC = () => {
           event.type === "keydown"
         ) {
           window.electronAPI.sendInput("\x17");
-          return false;
+          return true; // Prevent default ghostty-web handling
         }
-        return true;
+        return false; // Allow ghostty-web to handle the key
       });
 
       window.addEventListener("resize", handleResize);

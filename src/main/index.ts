@@ -35,11 +35,11 @@ app.whenReady().then(() => {
   const shell = os.platform() === 'win32' ? 'powershell.exe' : process.env.SHELL || 'bash'
   
   const ptyProcess = pty.spawn(shell, [], {
-    name: 'xterm-color',
+    name: 'xterm-256color',
     cols: 80,
     rows: 30,
     cwd: process.env.HOME,
-    env: process.env as Record<string, string>
+    env: { ...process.env, COLORTERM: 'truecolor' } as Record<string, string>
   })
 
   ptyProcess.onData((data) => {

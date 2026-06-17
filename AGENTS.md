@@ -56,6 +56,13 @@ Ao escrever, modificar ou analisar código neste projeto, **siga estritamente as
    - O projeto está equipado com React 19. Sinta-se encorajado a usar padrões atualizados do React.
    - Escreva funções e métodos claros, pequenos, imutáveis e bem documentados quando a lógica se tornar complexa.
 
+6. **Build e Empacotamento (Manjaro/Arch Linux):**
+   - Para compilar um pacote nativo `.pacman`, certifique-se de que o target `pacman` está listado no `electron-builder.yml`.
+   - **Problema comum do `fpm`:** O `electron-builder` utiliza o `fpm` (baseado em Ruby) que falha em distribuições Arch modernas por falta da `libcrypt.so.1`. Instale a dependência de sistema necessária rodando: `sudo pacman -S --noconfirm libxcrypt-compat`.
+   - **Geração:** Faça o build rodando `npm run build` seguido de `npx electron-builder --linux`.
+   - **Instalação:** Como os pacotes gerados podem exigir uma versão antiga do pacote `http-parser` (inexistente nos repositórios atuais), instale o pacote gerado ignorando dependências rígidas: `sudo pacman -Udd --noconfirm dist/nome-do-pacote.pacman`.
+
+
 ---
 
 > **Nota Final para os Agentes:** Caso sinta que está desviando da premissa arquitetural principal do Electron ou do design visual minimalista do ZenTerm, pare e solicite feedback ao usuário (USER) antes de prosseguir.
